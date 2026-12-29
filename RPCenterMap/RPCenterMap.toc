@@ -1,0 +1,7 @@
+## Interface: 120100, 120105, 120107
+## Title: RP Center Map
+## Notes: Automatically centers the world map.
+## Author: Brandon Blackmoor
+## Version: 0.1.0
+## SavedVariables: RPCenterMapDB
+RPCenterMap.lua
