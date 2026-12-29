@@ -2,6 +2,7 @@
 ## Title: RP Center Map
 ## Notes: Automatically centers the world map.
 ## Author: Brandon Blackmoor
-## Version: 0.1.4
+## Version: 0.1.5
+## IconTexture: Interface\AddOns\RPCenterMap\Media\icon
 ## SavedVariables: RPCenterMapDB
 RPCenterMap.lua

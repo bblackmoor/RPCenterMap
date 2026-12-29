@@ -1,3 +1,8 @@
+## 0.1.5 — 2026-12-29
+
+- Add `RPCenterMap/Media/icon.tga`.
+- Add `media/icon-1200.png`.
+
 ## 0.1.4 — 2026-12-29
 
 - Update `README.md`.
