@@ -1,0 +1,7 @@
+## 0.1.3 — Commit-count versioning
+
+- Automate TOC versions and changelog entries on every ordinary commit.
+
+## 0.1.0 — Initial implementation
+
+- Center the world map on opening and display changes.
