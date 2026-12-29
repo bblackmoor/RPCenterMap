@@ -1,3 +1,9 @@
+## 0.1.4 — 2026-12-29
+
+- Update `README.md`.
+- Add `docs/README.md`.
+- Add `docs/releasing.md`.
+
 ## 0.1.3 — Commit-count versioning
 
 - Automate TOC versions and changelog entries on every ordinary commit.

@@ -1,7 +1,52 @@
 # RP Center Map
 
-Centers the Retail World of Warcraft world map when opened or when the display size or UI scale changes. Enabled by default. Use /rpcm to open the single account-wide setting. No dependencies or polling.
+**RP Center Map** keeps the world map centered in Retail World of Warcraft, even when you change your screen resolution. It is for players who want the map in a predictable place without installing a larger map replacement.
 
-## Versioning
+## Features
 
-Run `git config --local core.hooksPath .githooks` once per full clone. Python 3 is required. Ordinary commits automatically set the TOC version to 0.1.<commit count> and update the changelog. Stage an Unreleased heading to supply custom notes. GitHub web/API commits do not run local hooks.
+- Center the world map whenever it opens.
+- Recenter the open map when display resolution or UI scale changes.
+- Enable or disable automatic centering with one account-wide setting.
+- No external libraries or continuous polling.
+
+The addon changes the map's position, not its size, zoom level, or contents.
+
+## Installation
+
+Download the source from [GitHub](https://github.com/bblackmoor/RPCenterMap) and copy the inner `RPCenterMap` folder to:
+
+```text
+World of Warcraft/_retail_/Interface/AddOns/RPCenterMap/
+```
+
+Start World of Warcraft and enable the addon at character selection. No separate library installation is needed. The TOC declares Retail 12.1.0, 12.1.5, and 12.1.7 compatibility; live-client verification is pending.
+
+## Using RP Center Map
+
+Type `/rpcm` to open settings, or find **RP Center Map** under **Options → AddOns**.
+
+**Enable RP Center Map** is on by default. Turn it off to stop automatic repositioning. Changes are saved across characters. Turning it off does not restore the map's previous position.
+
+## Known limitations
+
+Other addons that manage the world map's position may conflict. If the map is protected during combat, centering is deferred until combat ends. The addon does not modify the minimap.
+
+## Commands
+
+| Command | Action |
+| --- | --- |
+| `/rpcm` | Open settings |
+
+## Development
+
+See the [developer documentation](docs/README.md), [versioning guide](docs/releasing.md), and [changelog](CHANGELOG.md).
+
+---
+
+**AI disclaimer:** AI-assisted tools were used in development. The author reviewed and approved the code and documentation and remains responsible for the project.
+
+Copyright © 2026 Brandon Blackmoor (<bblackmoor@blackgate.net>)
+
+Licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.en.html)
+
+Source: [bblackmoor/RPCenterMap](https://github.com/bblackmoor/RPCenterMap)

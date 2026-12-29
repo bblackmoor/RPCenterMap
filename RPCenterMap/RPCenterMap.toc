@@ -2,6 +2,6 @@
 ## Title: RP Center Map
 ## Notes: Automatically centers the world map.
 ## Author: Brandon Blackmoor
-## Version: 0.1.3
+## Version: 0.1.4
 ## SavedVariables: RPCenterMapDB
 RPCenterMap.lua
