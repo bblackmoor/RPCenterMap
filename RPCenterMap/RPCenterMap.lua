@@ -14,12 +14,30 @@ local function ClearMoveAnyMapPosition()
     if type(points) == "table" then points.WorldMapFrame = nil end
 end
 
+-- MapNotes stores top-left coordinates in UIParent units, including for dragging.
+local function MapNotesLayout()
+    if not RPCenterMapDB or not RPCenterMapDB.enabled or not RPCenterMapDB.mapNotesUI then return end
+    local db = HandyNotes_MapNotesRetailDB
+    if not db or not db.profileKeys or not db.profiles then return end
+    local player, realm = UnitName("player"), GetRealmName()
+    if not player or not realm then return end
+    local profile = db.profiles[db.profileKeys[player .. " - " .. realm]]
+    local layout = profile and profile.worldMapLayout
+    if layout and layout.enabled ~= false then return layout end
+end
+
 local function CenterMap()
     local map = WorldMapFrame
     if not RPCenterMapDB or not RPCenterMapDB.enabled or not map or not map:IsVisible() then return end
     if InCombatLockdown() and map:IsProtected() then
         events:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
+    end
+    local layout = MapNotesLayout()
+    if layout and not map:IsMaximized() then
+        local factor = map:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        layout.x = (UIParent:GetWidth() - map:GetWidth() * factor) / 2
+        layout.y = (UIParent:GetHeight() + map:GetHeight() * factor) / 2
     end
     map:ClearAllPoints()
     map:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -43,16 +61,17 @@ local function CancelRetry()
     end
 end
 
-local function OnMapShown()
+local function ScheduleCheck(mapNotesOnly)
+    local map = WorldMapFrame
+    if not map or not map:IsVisible() or not RPCenterMapDB or not RPCenterMapDB.enabled then return end
+    local layout = MapNotesLayout()
+    if mapNotesOnly and (not layout or map:IsMaximized() or IsMouseButtonDown("LeftButton")) then return end
     CancelRetry()
-    if not RPCenterMapDB or not RPCenterMapDB.enabled then return end
-    QueueCenter()
-    CenterMap()
-    -- Give delayed layout updates one chance to settle. Never poll or fight a drag.
-    retry = C_Timer.NewTimer(0.5, function()
+    -- MapNotes reapplies its anchor for 0.5 seconds after each layout change.
+    retry = C_Timer.NewTimer(layout and 0.75 or 0.5, function()
         retry = nil
-        local map = WorldMapFrame
-        if not RPCenterMapDB.enabled or not map or not map:IsVisible() or IsMouseButtonDown("LeftButton") then return end
+        if not RPCenterMapDB.enabled or not map:IsVisible() or IsMouseButtonDown("LeftButton") then return end
+        if layout and (not MapNotesLayout() or map:IsMaximized()) then return end
         if InCombatLockdown() and map:IsProtected() then
             events:RegisterEvent("PLAYER_REGEN_ENABLED")
             return
@@ -64,12 +83,40 @@ local function OnMapShown()
     end)
 end
 
+local function OnLayoutChanged()
+    ScheduleCheck(true)
+end
+
+local dragToolbar
+
+local function OnMapShown()
+    local toolbar = HandyNotes_MapNotesWorldMapToolbar
+    if toolbar and toolbar ~= dragToolbar and toolbar.drag and toolbar.resize then
+        toolbar.drag:HookScript("OnDragStart", CancelRetry)
+        toolbar.resize:HookScript("OnDragStart", CancelRetry)
+        dragToolbar = toolbar
+    end
+    QueueCenter()
+    CenterMap()
+    ScheduleCheck(false)
+end
+
 local function HookMap()
     if hooked or not WorldMapFrame then return end
     -- A child follows map visibility even if another addon replaces the map's OnShow.
     hooked = CreateFrame("Frame", nil, WorldMapFrame)
     hooked:SetScript("OnShow", OnMapShown)
     hooked:SetScript("OnHide", CancelRetry)
+    if HandyNotes_MapNotesRetailDB then
+        for _, method in ipairs({ "Minimize", "OnMapChanged", "OnFrameSizeChanged", "UpdateSpacerFrameAnchoring" }) do
+            if WorldMapFrame[method] then hooksecurefunc(WorldMapFrame, method, OnLayoutChanged) end
+        end
+        local quests = WorldMapFrame.QuestLog
+        if quests then
+            quests:HookScript("OnShow", OnLayoutChanged)
+            quests:HookScript("OnHide", OnLayoutChanged)
+        end
+    end
     if WorldMapFrame:IsVisible() then OnMapShown() end
 end
 
@@ -82,23 +129,33 @@ events:SetScript("OnEvent", function(self, event, name)
             RPCenterMapDB = RPCenterMapDB or {}
             if RPCenterMapDB.enabled == nil then RPCenterMapDB.enabled = true end
             if RPCenterMapDB.clearMoveAnyPosition == nil then RPCenterMapDB.clearMoveAnyPosition = true end
+            if RPCenterMapDB.mapNotesUI == nil then RPCenterMapDB.mapNotesUI = true end
             ClearMoveAnyMapPosition()
             category = Settings.RegisterVerticalLayoutCategory("RP Center Map")
             local setting = Settings.RegisterAddOnSetting(category, "RPCenterMapEnabled", "enabled", RPCenterMapDB, Settings.VarType.Boolean, "Enable RP Center Map", true)
             Settings.CreateCheckbox(category, setting, "Automatically center the world map when opened or when the display changes.")
-            setting:SetValueChangedCallback(function() QueueCenter() end)
+            setting:SetValueChangedCallback(OnMapShown)
             local clearPosition = Settings.RegisterAddOnSetting(category, "RPCenterMapClearMoveAnyPosition", "clearMoveAnyPosition", RPCenterMapDB, Settings.VarType.Boolean, "Clear MoveAny's saved world map position on load", true)
             Settings.CreateCheckbox(category, clearPosition, "When RP Center Map is enabled, clear the active MoveAny profile's normal map position at login or UI reload. Map scale and maximized position are preserved.")
+            local mapNotes = Settings.RegisterAddOnSetting(category, "RPCenterMapMapNotesUI", "mapNotesUI", RPCenterMapDB, Settings.VarType.Boolean, "Keep MapNotes UI centered", true)
+            Settings.CreateCheckbox(category, mapNotes, "Update the active MapNotes profile's map position when centering and recheck after layout changes. Keeps MapNotes scale and toolbar settings.")
+            mapNotes:SetValueChangedCallback(function()
+                if MapNotesLayout() then
+                    QueueCenter()
+                    OnLayoutChanged()
+                end
+            end)
             Settings.RegisterAddOnCategory(category)
             SLASH_RPCENTERMAP1 = "/rpcm"
             SlashCmdList.RPCENTERMAP = function() Settings.OpenToCategory(category:GetID()) end
         end
-        if RPCenterMapDB then HookMap() end
+        if category then HookMap() end
         if hooked and category then self:UnregisterEvent("ADDON_LOADED") end
     elseif event == "PLAYER_REGEN_ENABLED" then
         self:UnregisterEvent(event)
         QueueCenter()
     elseif WorldMapFrame and WorldMapFrame:IsShown() then
         QueueCenter()
+        OnLayoutChanged()
     end
 end)
