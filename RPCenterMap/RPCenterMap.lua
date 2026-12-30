@@ -22,11 +22,25 @@ local function QueueCenter()
     end)
 end
 
+local function OnMapShown()
+    if not RPCenterMapDB or not RPCenterMapDB.enabled then return end
+    CenterMap()
+    -- Other UI layout callbacks can restore a saved position after OnShow.
+    C_Timer.After(0.1, function()
+        local map = WorldMapFrame
+        if not map or not map:IsShown() then return end
+        local point, parent, relative, x, y = map:GetPoint(1)
+        if point ~= "CENTER" or parent ~= UIParent or relative ~= "CENTER" or x ~= 0 or y ~= 0 then
+            CenterMap()
+        end
+    end)
+end
+
 local function HookMap()
     if hooked or not WorldMapFrame then return end
     hooked = true
-    WorldMapFrame:HookScript("OnShow", QueueCenter)
-    if WorldMapFrame:IsShown() then QueueCenter() end
+    WorldMapFrame:HookScript("OnShow", OnMapShown)
+    if WorldMapFrame:IsShown() then OnMapShown() end
 end
 
 events:RegisterEvent("ADDON_LOADED")
