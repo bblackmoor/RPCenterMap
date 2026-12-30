@@ -6,7 +6,7 @@
 
 - Center the world map whenever it opens.
 - Recenter the open map when display resolution or UI scale changes.
-- Enable or disable automatic centering with one account-wide setting.
+- Optionally clear MoveAny's saved world map position at login or UI reload.
 - No external libraries or continuous polling.
 
 The addon changes the map's position, not its size, zoom level, or contents.
@@ -26,6 +26,8 @@ Start World of Warcraft and enable the addon at character selection. No separate
 Type `/rpcm` to open settings, or find **RP Center Map** under **Options → AddOns**.
 
 **Enable RP Center Map** is on by default. Turn it off to stop automatic repositioning. Changes are saved across characters. Turning it off does not restore the map's previous position.
+
+**Clear MoveAny's saved world map position on load** is on by default. When both settings are enabled, RP Center Map removes the normal map position from the active MoveAny profile at login or UI reload. This affects all characters sharing that profile. Map scale, maximized position, and other windows are preserved. Turning this off prevents future cleanup and cannot restore a cleared position.
 
 ## Known limitations
 
