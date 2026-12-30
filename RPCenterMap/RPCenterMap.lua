@@ -16,7 +16,7 @@ end
 
 local function CenterMap()
     local map = WorldMapFrame
-    if not RPCenterMapDB or not RPCenterMapDB.enabled or not map or not map:IsShown() then return end
+    if not RPCenterMapDB or not RPCenterMapDB.enabled or not map or not map:IsVisible() then return end
     if InCombatLockdown() and map:IsProtected() then
         events:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
@@ -34,25 +34,43 @@ local function QueueCenter()
     end)
 end
 
+local retry
+
+local function CancelRetry()
+    if retry then
+        retry:Cancel()
+        retry = nil
+    end
+end
+
 local function OnMapShown()
+    CancelRetry()
     if not RPCenterMapDB or not RPCenterMapDB.enabled then return end
+    QueueCenter()
     CenterMap()
-    -- Other UI layout callbacks can restore a saved position after OnShow.
-    C_Timer.After(0.1, function()
+    -- Give delayed layout updates one chance to settle. Never poll or fight a drag.
+    retry = C_Timer.NewTimer(0.5, function()
+        retry = nil
         local map = WorldMapFrame
-        if not map or not map:IsShown() then return end
+        if not RPCenterMapDB.enabled or not map or not map:IsVisible() or IsMouseButtonDown("LeftButton") then return end
+        if InCombatLockdown() and map:IsProtected() then
+            events:RegisterEvent("PLAYER_REGEN_ENABLED")
+            return
+        end
         local point, parent, relative, x, y = map:GetPoint(1)
-        if point ~= "CENTER" or parent ~= UIParent or relative ~= "CENTER" or x ~= 0 or y ~= 0 then
-            CenterMap()
+        if map:GetNumPoints() ~= 1 or point ~= "CENTER" or parent ~= UIParent or relative ~= "CENTER" or x ~= 0 or y ~= 0 then
+            QueueCenter()
         end
     end)
 end
 
 local function HookMap()
     if hooked or not WorldMapFrame then return end
-    hooked = true
-    WorldMapFrame:HookScript("OnShow", OnMapShown)
-    if WorldMapFrame:IsShown() then OnMapShown() end
+    -- A child follows map visibility even if another addon replaces the map's OnShow.
+    hooked = CreateFrame("Frame", nil, WorldMapFrame)
+    hooked:SetScript("OnShow", OnMapShown)
+    hooked:SetScript("OnHide", CancelRetry)
+    if WorldMapFrame:IsVisible() then OnMapShown() end
 end
 
 events:RegisterEvent("ADDON_LOADED")

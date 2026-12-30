@@ -8,7 +8,7 @@ RP Center Map deliberately has two account-wide settings and two runtime files. 
 - `RPCenterMap/RPCenterMap.lua` registers native settings, the slash command, and event handlers.
 - `RPCenterMapDB.enabled` is a boolean, defaulting to true when absent. Explicit false survives reloads.
 - With both settings enabled, ADDON_LOADED clears only FRAMES.POINTS.WorldMapFrame in the active MoveAny profile. OptionalDeps loads MoveAny first when available. RPCenterMapDB.clearMoveAnyPosition defaults to true.
-- The addon hooks WorldMapFrame's OnShow once, including when the map loads after the addon.
+- A child frame tracks WorldMapFrame visibility independently of the map's own scripts. Opening the map centers it immediately and queues the same next-frame update used when enabling the addon. A single check after 0.5 seconds catches late anchor changes. Hiding the map cancels that check.
 - DISPLAY_SIZE_CHANGED and UI_SCALE_CHANGED request centering only when the map is shown.
 - A zero-delay timer coalesces pending requests and rechecks activation and visibility before clearing anchors and setting CENTER relative to UIParent.
 - If the map is protected during combat, PLAYER_REGEN_ENABLED requests a retry.
