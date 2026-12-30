@@ -227,7 +227,10 @@ def verify_archive(path, version, source_toc):
         for entry in load_entries(packaged_toc):
             check_file(PurePosixPath(ADDON) / entry)
 
-        legal = set()
+        license_name = f"{ADDON}/LICENSE"
+        require(license_name in files and archive.read(license_name) == (ROOT / "LICENSE").read_bytes(),
+                "Missing or changed project license")
+        legal = {license_name}
         assets = set()
         for source in (ROOT / ADDON / "Media").rglob("*"):
             if source.is_file():

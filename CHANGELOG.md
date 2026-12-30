@@ -1,3 +1,10 @@
+## 0.1.11 — 2026-12-30
+
+- Center the world map when it opens and after display or UI scale changes.
+- Keep the active MoveAny profile centered without changing its map scale or maximized position.
+- Keep MapNotes UI centered after delayed layout changes. Dragging or resizing cancels the pending correction.
+- Both compatibility options default to on. Type `/rpcm` to change them independently.
+
 ## 0.1.10 — 2026-12-30
 
 - Update `README.md`.
