@@ -2,7 +2,7 @@ local addon = ...
 local events = CreateFrame("Frame")
 local hooked, pending, category
 
-local function ClearMoveAnyMapPosition()
+local function SyncMoveAnyMapPosition()
     if not RPCenterMapDB.enabled or not RPCenterMapDB.clearMoveAnyPosition then return end
 
     -- MoveAny keeps scale and maximized positions in separate entries.
@@ -11,7 +11,12 @@ local function ClearMoveAnyMapPosition()
     local profile = type(profiles) == "table" and profiles[name]
     local frames = type(profile) == "table" and profile.FRAMES
     local points = type(frames) == "table" and frames.POINTS
-    if type(points) == "table" then points.WorldMapFrame = nil end
+    if type(points) ~= "table" then return end
+    local point = points.WorldMapFrame
+    if type(point) ~= "table" or point.AN ~= "CENTER" or point.RE ~= "CENTER"
+        or point.PX ~= 0 or point.PY ~= 0 or point.PA ~= nil then
+        points.WorldMapFrame = { AN = "CENTER", RE = "CENTER", PX = 0, PY = 0 }
+    end
 end
 
 -- MapNotes stores top-left coordinates in UIParent units, including for dragging.
@@ -33,6 +38,7 @@ local function CenterMap()
         events:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
     end
+    SyncMoveAnyMapPosition()
     local layout = MapNotesLayout()
     if layout and not map:IsMaximized() then
         local factor = map:GetEffectiveScale() / UIParent:GetEffectiveScale()
@@ -130,13 +136,19 @@ events:SetScript("OnEvent", function(self, event, name)
             if RPCenterMapDB.enabled == nil then RPCenterMapDB.enabled = true end
             if RPCenterMapDB.clearMoveAnyPosition == nil then RPCenterMapDB.clearMoveAnyPosition = true end
             if RPCenterMapDB.mapNotesUI == nil then RPCenterMapDB.mapNotesUI = true end
-            ClearMoveAnyMapPosition()
+            SyncMoveAnyMapPosition()
             category = Settings.RegisterVerticalLayoutCategory("RP Center Map")
             local setting = Settings.RegisterAddOnSetting(category, "RPCenterMapEnabled", "enabled", RPCenterMapDB, Settings.VarType.Boolean, "Enable RP Center Map", true)
             Settings.CreateCheckbox(category, setting, "Automatically center the world map when opened or when the display changes.")
             setting:SetValueChangedCallback(OnMapShown)
-            local clearPosition = Settings.RegisterAddOnSetting(category, "RPCenterMapClearMoveAnyPosition", "clearMoveAnyPosition", RPCenterMapDB, Settings.VarType.Boolean, "Clear MoveAny's saved world map position on load", true)
-            Settings.CreateCheckbox(category, clearPosition, "When RP Center Map is enabled, clear the active MoveAny profile's normal map position at login or UI reload. Map scale and maximized position are preserved.")
+            local moveAny = Settings.RegisterAddOnSetting(category, "RPCenterMapClearMoveAnyPosition", "clearMoveAnyPosition", RPCenterMapDB, Settings.VarType.Boolean, "Keep MoveAny's world map centered", true)
+            Settings.CreateCheckbox(category, moveAny, "Save the centered position in the active MoveAny profile on load and when centering. Map scale and maximized position are preserved.")
+            moveAny:SetValueChangedCallback(function()
+                if RPCenterMapDB.enabled and RPCenterMapDB.clearMoveAnyPosition then
+                    SyncMoveAnyMapPosition()
+                    QueueCenter()
+                end
+            end)
             local mapNotes = Settings.RegisterAddOnSetting(category, "RPCenterMapMapNotesUI", "mapNotesUI", RPCenterMapDB, Settings.VarType.Boolean, "Keep MapNotes UI centered", true)
             Settings.CreateCheckbox(category, mapNotes, "Update the active MapNotes profile's map position when centering and recheck after layout changes. Keeps MapNotes scale and toolbar settings.")
             mapNotes:SetValueChangedCallback(function()

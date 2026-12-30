@@ -1,3 +1,9 @@
+## 0.1.10 — 2026-12-30
+
+- Update `README.md`.
+- Update `RPCenterMap/RPCenterMap.lua`.
+- Update `docs/README.md`.
+
 ## 0.1.9 — 2026-12-30
 
 - Update `README.md`.

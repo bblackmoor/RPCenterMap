@@ -6,7 +6,7 @@
 
 - Center the world map whenever it opens.
 - Recenter the open map when display resolution or UI scale changes.
-- Optionally clear MoveAny's saved world map position at login or UI reload.
+- Keep the active MoveAny profile's world map position centered.
 - No external libraries or continuous polling.
 
 The addon changes the map's position, not its size, zoom level, or contents.
@@ -27,7 +27,7 @@ Type `/rpcm` to open settings, or find **RP Center Map** under **Options → Add
 
 **Enable RP Center Map** is on by default. Turn it off to stop automatic repositioning. Changes are saved across characters. Turning it off does not restore the map's previous position.
 
-**Clear MoveAny's saved world map position on load** is on by default. When centering and MoveAny cleanup are enabled, RP Center Map removes the normal map position from the active MoveAny profile at login or UI reload. This affects all characters sharing that profile. Map scale, maximized position, and other windows are preserved. Turning this off prevents future cleanup and cannot restore a cleared position.
+**Keep MoveAny's world map centered** is on by default. With automatic centering enabled, RP Center Map saves a center anchor with zero offsets in the active MoveAny profile at login, UI reload, and whenever it centers the map. This affects characters sharing the profile. Scale, maximized position, and other windows stay unchanged. Turning the option off stops future updates and leaves the last saved position in place.
 
 **Keep MapNotes UI centered** is on by default. When centering is enabled, this updates the active HandyNotes MapNotes profile's saved map coordinates and checks the position again after layout changes. Characters sharing that profile share its saved position. The toolbar and scale settings stay intact. Turn this off to leave MapNotes coordinates alone.
 

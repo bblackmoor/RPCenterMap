@@ -7,7 +7,7 @@ RP Center Map deliberately has three account-wide settings and two runtime files
 - `RPCenterMap/RPCenterMap.toc` declares compatibility, version, and account-wide SavedVariables.
 - `RPCenterMap/RPCenterMap.lua` registers native settings, the slash command, and event handlers.
 - `RPCenterMapDB.enabled` is a boolean, defaulting to true when absent. Explicit false survives reloads.
-- With centering and MoveAny cleanup enabled, ADDON_LOADED clears only FRAMES.POINTS.WorldMapFrame in the active MoveAny profile. OptionalDeps loads MoveAny first when available. RPCenterMapDB.clearMoveAnyPosition defaults to true.
+- MoveAny synchronization writes CENTER to AN and RE and zero to PX and PY in the active profile's FRAMES.POINTS.WorldMapFrame on load and when centering. The existing RPCenterMapDB.clearMoveAnyPosition key preserves prior opt-outs. OptionalDeps loads MoveAny first when available.
 - A child frame tracks WorldMapFrame visibility independently of the map's own scripts. Opening the map centers it immediately and queues the same next-frame update used when enabling the addon. The usual 0.5-second check runs after 0.75 seconds with MapNotes UI active. Hiding the map cancels that check.
 - RPCenterMapDB.mapNotesUI defaults to true. Centering updates only worldMapLayout.x and .y in the active Retail MapNotes profile. Map, quest panel and size changes restart the delayed check. MapNotes toolbar drags cancel it.
 - DISPLAY_SIZE_CHANGED and UI_SCALE_CHANGED request centering only when the map is shown.
